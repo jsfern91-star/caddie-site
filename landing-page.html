@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CADDIE - Golf Betting App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-green: #1a3a2a;
+            --grass-green: #7ec850;
+            --cream: #f5f0e8;
+            --gold: #d4a843;
+            --red: #e84040;
+            --light-gray: #f9f7f3;
+            --dark-gray: #3a3a3a;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: var(--dark-gray);
+            line-height: 1.6;
+            background: linear-gradient(135deg, var(--light-gray) 0%, #fafaf8 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 50%, rgba(126, 200, 80, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(26, 58, 42, 0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--deep-green);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark-gray);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            font-size: 14px;
+        }
+
+        nav a:hover {
+            color: var(--grass-green);
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            padding: 100px 0 80px;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero-content h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 64px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--deep-green);
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .tagline {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--grass-green);
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease-out 0.1s backwards;
+        }
+
+        .hero-text {
+            font-size: 16px;
+            color: var(--dark-gray);
+            margin-bottom: 40px;
+            max-width: 500px;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 60px;
+            animation: fadeInUp 0.8s ease-out 0.3s backwards;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--grass-green);
+            color: white;
+            box-shadow: 0 10px 30px rgba(126, 200, 80, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(126, 200, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--deep-green);
+            color: var(--cream);
+            border: 2px solid var(--deep-green);
+        }
+
+        .btn-secondary:hover {
+            background: transparent;
+            color: var(--deep-green);
+        }
+
+        .apple-badge {
+            display: inline-block;
+            background: black;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 140px;
+        }
+
+        .hero-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInRight 0.8s ease-out 0.4s backwards;
+        }
+
+        .phone-mockup {
+            width: 300px;
+            height: 600px;
+            background: linear-gradient(135deg, var(--deep-green), var(--grass-green));
+            border-radius: 40px;
+            border: 12px solid #333;
+            padding: 20px;
+            box-shadow: 0 30px 60px rgba(26, 58, 42, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phone-mockup::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 25px;
+            background: #333;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .phone-mockup-content {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .phone-mockup-text {
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 60px 0 40px;
+                min-height: auto;
+            }
+
+            .hero-content h1 {
+                font-size: 48px;
+            }
+
+            .phone-mockup {
+                margin-top: 40px;
+            }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 0;
+            background: white;
+            margin-top: 60px;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 48px;
+            text-align: center;
+            color: var(--deep-green);
+            margin-bottom: 60px;
+            letter-spacing: 1px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            padding: 40px;
+            background: linear-gradient(135deg, var(--light-gray) 0%, var(--cream) 100%);
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(126, 200, 80, 0.1);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .feature-card:nth-child(4) { animation-delay: 0.4s; }
+        .feature-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(126, 200, 80, 0.15);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--deep-green);
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.7;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .step {
+            text-align: center;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .step:nth-child(1) { animation-delay: 0.1s; }
+        .step:nth-child(2) { animation-delay: 0.2s; }
+        .step:nth-child(3) { animation-delay: 0.3s; }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: var(--grass-green);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            margin: 0 auto 30px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(126, 200, 80, 0.3);
+        }
+
+        .step h3 {
+            font-size: 24px;
+            color: var(--deep-green);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .step p {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.7;
+        }
+
+        /* Game Modes */
+        .game-modes {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--deep-green) 0%, #2a5a4a 100%);
+            color: white;
+        }
+
+        .game-modes .section-title {
+            color: white;
+            margin-bottom: 60px;
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .mode-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .mode-card:nth-child(1) { animation-delay: 0.1s; }
+        .mode-card:nth-child(2) { animation-delay: 0.15s; }
+        .mode-card:nth-child(3) { animation-delay: 0.2s; }
+        .mode-card:nth-child(4) { animation-delay: 0.25s; }
+        .mode-card:nth-child(5) { animation-delay: 0.3s; }
+        .mode-card:nth-child(6) { animation-delay: 0.35s; }
+        .mode-card:nth-child(7) { animation-delay: 0.4s; }
+        .mode-card:nth-child(8) { animation-delay: 0.45s; }
+
+        .mode-card:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+            border-color: var(--grass-green);
+        }
+
+        .mode-card h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .mode-card p {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .testimonials .section-title {
+            margin-bottom: 60px;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .testimonial-card {
+            background: linear-gradient(135deg, var(--light-gray) 0%, var(--cream) 100%);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(212, 168, 67, 0.2);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .testimonial-card:nth-child(1) { animation-delay: 0.1s; }
+        .testimonial-card:nth-child(2) { animation-delay: 0.2s; }
+        .testimonial-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .quote-mark {
+            font-size: 32px;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .testimonial-text {
+            font-size: 16px;
+            color: var(--dark-gray);
+            margin-bottom: 25px;
+            line-height: 1.8;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            color: var(--deep-green);
+            font-size: 15px;
+        }
+
+        .author-title {
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* CTA Section */
+        .final-cta {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--grass-green) 0%, #6ab840 100%);
+            color: white;
+            border-radius: 16px;
+            margin: 100px 0 80px;
+        }
+
+        .final-cta h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 48px;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .final-cta p {
+            font-size: 18px;
+            margin-bottom: 40px;
+            opacity: 0.95;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--deep-green);
+            color: var(--cream);
+            padding: 60px 0 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-section h4 {
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .footer-section a {
+            color: var(--cream);
+            text-decoration: none;
+            font-size: 14px;
+            line-height: 2;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--grass-green);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: var(--grass-green);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .footer-section p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Intersection Observer Animations */
+        .fade-in-on-scroll {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .fade-in-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 24px;
+            }
+
+            .hero-content h1 {
+                font-size: 40px;
+            }
+
+            .tagline {
+                font-size: 18px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .section-title {
+                font-size: 36px;
+                margin-bottom: 40px;
+            }
+
+            .phone-mockup {
+                width: 240px;
+                height: 480px;
+            }
+
+            .final-cta h2 {
+                font-size: 36px;
+            }
+
+            .final-cta p {
+                font-size: 16px;
+            }
+
+            .features-grid, .steps, .modes-grid, .testimonials-grid {
+                gap: 20px;
+            }
+
+            .feature-card, .mode-card, .testimonial-card {
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .hero-content h1 {
+                font-size: 32px;
+                margin-bottom: 15px;
+            }
+
+            .tagline {
+                font-size: 16px;
+                margin-bottom: 20px;
+            }
+
+            .hero-text {
+                font-size: 15px;
+                margin-bottom: 30px;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .feature-icon {
+                font-size: 36px;
+            }
+
+            .step-number {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+            }
+
+            .phone-mockup {
+                width: 200px;
+                height: 400px;
+            }
+
+            .final-cta h2 {
+                font-size: 28px;
+                margin-bottom: 15px;
+            }
+
+            .final-cta {
+                margin: 60px 0 40px;
+                padding: 60px 30px;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 20px;
+                position: absolute;
+                top: 80px;
+                left: 20px;
+                background: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="container">
+        <div class="logo">CADDIE</div>
+        <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#game-modes">Game Modes</a></li>
+            <li><a href="#testimonials">Reviews</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="container">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>CADDIE</h1>
+                <p class="tagline">Your foursome's favorite app</p>
+                <p class="hero-text">Keep score, place bets, and settle up — all in one app. Track your rivalries across rounds with persistent head-to-head records and automatic sidebets.</p>
+                <div class="cta-buttons">
+                    <button class="btn-primary">
+                        <span class="apple-badge">App Store</span>
+                    </button>
+                    <button class="btn-secondary">Learn More</button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="phone-mockup">
+                    <div class="phone-mockup-content">⛳</div>
+                    <div class="phone-mockup-text">
+                        <strong>Score. Bet. Settle.</strong>
+                        <p style="margin-top: 15px; font-size: 12px;">Coming to iOS</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Why Golfers Love CADDIE</h2>
+            <div class="features-grid">
+                <div class="feature-card fade-in-on-scroll">
+                    <span class="feature-icon">📊</span>
+                    <h3>Hole-by-Hole Scoring</h3>
+                    <p>Built-in handicap support makes every match fair and fun. Track scores in real-time with automatic calculations.</p>
+                </div>
+                <div class="feature-card fade-in-on-scroll">
+                    <span class="feature-icon">💰</span>
+                    <h3>8 Betting Formats</h3>
+                    <p>From classic Skins to Wolf to Nassau. Customize stakes and play the games your group loves most.</p>
+                </div>
+                <div class="feature-card fade-in-on-scroll">
+                    <span class="feature-icon">⚡</span>
+                    <h3>Live Side Bets</h3>
+                    <p>Propositions during play keep the excitement going. Greenies, Sandies, and more — all tracked automatically.</p>
+                </div>
+                <div class="feature-card fade-in-on-scroll">
+                    <span class="feature-icon">✅</span>
+                    <h3>Auto Settlement</h3>
+                    <p>Who pays who? CADDIE calculates it instantly. No more disputes at the bar — just final answers.</p>
+                </div>
+                <div class="feature-card fade-in-on-scroll">
+                    <span class="feature-icon">📱</span>
+                    <h3>Persistent Rivalries</h3>
+                    <p>Build streaks and track head-to-head records and total money across all your rounds together.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step fade-in-on-scroll">
+                    <div class="step-number">1</div>
+                    <h3>Setup Your Round</h3>
+                    <p>Add players, choose your game format, set stakes, and you're ready to go. Takes less than a minute.</p>
+                </div>
+                <div class="step fade-in-on-scroll">
+                    <div class="step-number">2</div>
+                    <h3>Score & Bet</h3>
+                    <p>Record scores hole-by-hole. Side bets and scoring adjustments happen in real-time as you play.</p>
+                </div>
+                <div class="step fade-in-on-scroll">
+                    <div class="step-number">3</div>
+                    <h3>Settle & Share</h3>
+                    <p>One tap calculates all payouts. Share your 19th Hole summary cards with your group instantly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Game Modes -->
+    <section class="game-modes" id="game-modes">
+        <div class="container">
+            <h2 class="section-title">All Your Favorite Games</h2>
+            <div class="modes-grid">
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Skins</h4>
+                    <p>Win the hole, win the money. Fast, simple, and satisfying.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Nassau</h4>
+                    <p>Three bets in one: front nine, back nine, and full 18.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Stroke Play</h4>
+                    <p>Classic scoring by total strokes. Perfect for handicaps.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Wolf</h4>
+                    <p>Strategic team play with rotating captains each hole.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Sandies</h4>
+                    <p>Bonus points for up-and-down saves. Rewards clutch play.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Greenies</h4>
+                    <p>Points for closest to the pin. Side action on every hole.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Scramble</h4>
+                    <p>Team play where everyone hits from the best shot.</p>
+                </div>
+                <div class="mode-card fade-in-on-scroll">
+                    <h4>Two-Man Scramble</h4>
+                    <p>Partners combine forces for dynamic 2v2 competition.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <h2 class="section-title">Loved by Golfers</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card fade-in-on-scroll">
+                    <div class="quote-mark">"</div>
+                    <p class="testimonial-text">Finally, an app that actually keeps track of everything. No more napkin math at the 19th hole.</p>
+                    <div class="testimonial-author">Marcus T.</div>
+                    <div class="author-title">Avid Golfer, California</div>
+                </div>
+                <div class="testimonial-card fade-in-on-scroll">
+                    <div class="quote-mark">"</div>
+                    <p class="testimonial-text">My group has been using CADDIE for 3 months. The head-to-head tracking has made our matches way more competitive.</p>
+                    <div class="testimonial-author">James H.</div>
+                    <div class="author-title">Golf League Organizer, Texas</div>
+                </div>
+                <div class="testimonial-card fade-in-on-scroll">
+                    <div class="quote-mark">"</div>
+                    <p class="testimonial-text">It's like the app was built specifically for how we play. All 8 games we love, plus the settlement is instant and fair.</p>
+                    <div class="testimonial-author">Derek P.</div>
+                    <div class="author-title">Weekend Golfer, Florida</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <div class="container">
+        <section class="final-cta fade-in-on-scroll">
+            <h2>Ready to Join?</h2>
+            <p>Download CADDIE today and transform how your group plays.</p>
+            <button class="btn-primary" style="border: none; font-size: 16px; margin: 0 auto; display: block;">
+                <span class="apple-badge" style="background: white; color: black; display: inline-block;">Download on App Store</span>
+            </button>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">CADDIE</div>
+                    <p>The only app your golf group needs.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Product</h4>
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#game-modes">Game Modes</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <a href="#privacy">Privacy Policy</a>
+                    <a href="#terms">Terms of Service</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <a href="mailto:support@getcaddie.com">support@getcaddie.com</a>
+                    <a href="#faq">FAQ</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 CADDIE. All rights reserved. Built for golfers, by golfers.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth parallax effect on scroll (optional enhancement)
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallaxElements = document.querySelectorAll('.hero-visual');
+            parallaxElements.forEach(el => {
+                el.style.transform = `translateY(${scrolled * 0.5}px)`;
+            });
+        });
+    </script>
+</body>
+</html>
